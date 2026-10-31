@@ -244,6 +244,34 @@ class OpcCameraProfileFormatter
         }
     }
 
+    private fun getWBRevA(wb: String): String
+    {
+        return when (wb) {
+            "FINE" -> { "WB_REV_5300K" }
+            "SHADE" -> { "WB_REV_7500K" }
+            "CLOUD" -> { "WB_REV_6000K" }
+            "LAMP" -> { "WB_REV_3000K" }
+            "FLUORESCENCE1" -> { "WB_REV_4000K" }
+            "WATER_1" -> { "WB_REV_AUTO_UNDER_WATER" }
+            "CUSTOM1" -> { "WB_REV_AUTO" } // CUSTOM時は仮に AUTOにする
+            else -> { "WB_REV_AUTO" }
+        }
+    }
+
+    private fun getWBRevG(wb: String): String
+    {
+        return when (wb) {
+            "FINE" -> { "WB_REV_G_5300K" }
+            "SHADE" -> { "WB_REV_G_7500K" }
+            "CLOUD" -> { "WB_REV_G_6000K" }
+            "LAMP" -> { "WB_REV_G_3000K" }
+            "FLUORESCENCE1" -> { "WB_REV_G_4000K" }
+            "WATER_1" -> { "WB_REV_G_AUTO_UNDER_WATER" }
+            "CUSTOM1" -> { "WB_REV_G_AUTO" } // CUSTOM時は仮に AUTOにする
+            else -> { "WB_REV_G_AUTO" }
+        }
+    }
+
     private fun getEffectHybridPropertyName(colorTone: String): String
     {
         // アートフィルターバリエーション のプロパティ名を特定する
@@ -338,6 +366,20 @@ class OpcCameraProfileFormatter
             "Monotone" -> { "TONE_MONOCHROME" }
             else -> { "" }
         }
+    }
+
+    private fun convertSignedIntValueToString(value: Int): String
+    {
+        // ----- 一部のデータが 16bitの正の値が応答されているため、負値を得る
+        if (value > 65500)
+        {
+            return "-${(65536 - value)}"
+        }
+        if (value > 0)
+        {
+            return "+$value"
+        }
+        return value.toString()
     }
 
     fun formatCameraProfile(fileName: String, exifInfo: ExifInterface?, cameraProfile: IStillImageFileInfo.StillFileParameterInfo): List<CameraProperties>
@@ -449,31 +491,19 @@ class OpcCameraProfileFormatter
             if (takeMode != "ART")
             {
                 // ----- カラークリエーター用 色相
-                properties.add(CameraProperties("COLOR_CREATOR_COLOR", cameraProfile.colorCreatorColor.toString()))
+                properties.add(CameraProperties("COLOR_CREATOR_COLOR", convertSignedIntValueToString(cameraProfile.colorCreatorColor)))
                 // ----- カラークリエーター用 彩度
-                properties.add(CameraProperties("COLOR_CREATOR_VIVID", cameraProfile.colorCreatorVivid.toString()))
+                properties.add(CameraProperties("COLOR_CREATOR_VIVID", convertSignedIntValueToString(cameraProfile.colorCreatorVivid)))
                 if (cameraProfile.whiteBalance == "CUSTOM1") {
                     // ----- カスタムホワイトバランス色温度
-                    properties.add(CameraProperties("CUSTOM_WB_KELVIN_1", cameraProfile.customWbBias.toString()))
+                    properties.add(CameraProperties("CUSTOM_WB_KELVIN_1", convertSignedIntValueToString(cameraProfile.customWbBias)))
                 }
 
                 // ----- WB補正(A)
-                properties.add(CameraProperties("WB_REV_AUTO", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_5300K", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_7500K", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_6000K", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_3000K", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_4000K", cameraProfile.wbBiasA.toString()))
-                properties.add(CameraProperties("WB_REV_AUTO_UNDER_WATER", cameraProfile.wbBiasA.toString()))
+                properties.add(CameraProperties(getWBRevA(cameraProfile.whiteBalance), convertSignedIntValueToString(cameraProfile.wbBiasA)))
 
                 // ----- WB補正(G)
-                properties.add(CameraProperties("WB_REV_G_AUTO", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_5300K", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_7500K", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_6000K", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_3000K", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_4000K", cameraProfile.wbBiasG.toString()))
-                properties.add(CameraProperties("WB_REV_G_AUTO_UNDER_WATER", cameraProfile.wbBiasG.toString()))
+                properties.add(CameraProperties(getWBRevG(cameraProfile.whiteBalance), convertSignedIntValueToString(cameraProfile.wbBiasG)))
             }
 
             if (cameraProfile.monotoneFilter != "ERROR")
@@ -513,21 +543,21 @@ class OpcCameraProfileFormatter
             val sharpnessPropertyName = getSharpnessPropertyName(cameraProfile.colorTone)
             if (sharpnessPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(sharpnessPropertyName, cameraProfile.sharpness.toString()))
+                properties.add(CameraProperties(sharpnessPropertyName, convertSignedIntValueToString(cameraProfile.sharpness)))
             }
 
             // ----- コントラスト
             val contrastPropertyName = getContrastPropertyName(cameraProfile.colorTone)
             if (contrastPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(contrastPropertyName, cameraProfile.contrast.toString()))
+                properties.add(CameraProperties(contrastPropertyName, convertSignedIntValueToString(cameraProfile.contrast)))
             }
 
             // ----- 彩度
             val saturationPropertyName = getSaturationPropertyName(cameraProfile.colorTone)
             if (saturationPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(saturationPropertyName, cameraProfile.saturation.toString()))
+                properties.add(CameraProperties(saturationPropertyName, convertSignedIntValueToString(cameraProfile.saturation)))
             }
 
             // ----- アートフィルターバリエーション
@@ -541,9 +571,9 @@ class OpcCameraProfileFormatter
             properties.add(CameraProperties("COLOR_PHASE", cameraProfile.colorPhase.toString()))
 
             // ----- トーンコントロール (High/Middle/Shadow)
-            properties.add(CameraProperties("TONE_CONTROL_HIGH", cameraProfile.toneControlHigh.toString()))
-            properties.add(CameraProperties("TONE_CONTROL_MIDDLE", cameraProfile.toneControlMiddle.toString()))
-            properties.add(CameraProperties("TONE_CONTROL_LOW", cameraProfile.toneControlShadow.toString()))
+            properties.add(CameraProperties("TONE_CONTROL_HIGH", convertSignedIntValueToString(cameraProfile.toneControlHigh)))
+            properties.add(CameraProperties("TONE_CONTROL_MIDDLE", convertSignedIntValueToString(cameraProfile.toneControlMiddle)))
+            properties.add(CameraProperties("TONE_CONTROL_LOW", convertSignedIntValueToString(cameraProfile.toneControlShadow)))
 
             // ----- アートエフェクト効果
             val effectHybridPropertyName = getEffectHybridPropertyName(cameraProfile.colorTone)
