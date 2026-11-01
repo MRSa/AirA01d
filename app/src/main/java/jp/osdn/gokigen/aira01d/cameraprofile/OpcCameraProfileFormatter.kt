@@ -109,7 +109,7 @@ class OpcCameraProfileFormatter
     {
         if (expRev <= -5.0)
         {
-            return "-5"
+            return "-5.0"
         }
         else if (expRev <= -4.7)
         {
@@ -121,7 +121,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -4.0)
         {
-            return "-4"
+            return "-4.0"
         }
         else if (expRev <= -3.7)
         {
@@ -133,7 +133,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -3.0)
         {
-            return "-3"
+            return "-3.0"
         }
         else if (expRev <= -2.7)
         {
@@ -145,7 +145,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -2.0)
         {
-            return "-2"
+            return "-2.0"
         }
         else if (expRev <= -1.7)
         {
@@ -157,7 +157,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -1.0)
         {
-            return "-1"
+            return "-1.0"
         }
         else if (expRev <= -0.7)
         {
@@ -169,65 +169,65 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -0.0)
         {
-            return "0"
+            return "0.0"
         }
         else if (expRev <= 0.3)
         {
-            return "0.3"
+            return "+0.3"
         }
         else if (expRev <= 0.7)
         {
-            return "0.7"
+            return "+0.7"
         }
         else if (expRev <= 1.0)
         {
-            return "1"
+            return "+1.0"
         }
         else if (expRev <= 1.3)
         {
-            return "1.3"
+            return "+1.3"
         }
         else if (expRev <= 1.7)
         {
-            return "1.7"
+            return "+1.7"
         }
         else if (expRev <= 2.0)
         {
-            return "2"
+            return "+2.0"
         }
         else if (expRev <= 2.3)
         {
-            return "2.3"
+            return "+2.3"
         }
         else if (expRev <= 2.7)
         {
-            return "2.7"
+            return "+2.7"
         }
         else if (expRev <= 3.0)
         {
-            return "3"
+            return "+3.0"
         }
         else if (expRev <= 3.3)
         {
-            return "3.3"
+            return "+3.3"
         }
         else if (expRev <= 3.7)
         {
-            return "3.7"
+            return "+3.7"
         }
         else if (expRev <= 4.0)
         {
-            return "4"
+            return "+4.0"
         }
         else if (expRev <= 4.3)
         {
-            return "4.3"
+            return "+4.3"
         }
         else if (expRev <= 4.7)
         {
-            return "4.7"
+            return "+4.7"
         }
-        return "5"
+        return "+5.0"
     }
 
     private fun getWhiteBalance(wb: String): String
@@ -491,7 +491,7 @@ class OpcCameraProfileFormatter
             if (takeMode != "ART")
             {
                 // ----- カラークリエーター用 色相
-                properties.add(CameraProperties("COLOR_CREATOR_COLOR", convertSignedIntValueToString(cameraProfile.colorCreatorColor)))
+                properties.add(CameraProperties("COLOR_CREATOR_COLOR", cameraProfile.colorCreatorColor.toString()))
                 // ----- カラークリエーター用 彩度
                 properties.add(CameraProperties("COLOR_CREATOR_VIVID", convertSignedIntValueToString(cameraProfile.colorCreatorVivid)))
                 if (cameraProfile.whiteBalance == "CUSTOM1") {
