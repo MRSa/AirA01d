@@ -368,6 +368,19 @@ class OpcCameraProfileFormatter
         }
     }
 
+    private fun getMonotoneColorName(monotoneColor: String): String
+    {
+        // モノトーンフィルターのプロパティ名を特定する
+        return when (monotoneColor) {
+            "NORMAL" -> { "NORMAL" }
+            "SEPIA" -> { "LIKE_SEPIA" }
+            "BLUE" -> { "LIKE_BLUE" }
+            "PURPLE" -> { "LIKE_PURPLE" }
+            "GREEN" -> { "LIKE_GREEN" }
+            else -> { "" }
+        }
+    }
+
     private fun convertSignedIntValueToString(value: Int): String
     {
         // ----- 一部のデータが 16bitの正の値が応答されているため、負値を得る
@@ -529,7 +542,7 @@ class OpcCameraProfileFormatter
                     "Monotone" -> { "MONOTONECOLOR_MONOCHROME" }
                     else -> { "MONOTONECOLOR_MONOCHROME" }
                 }
-                properties.add(CameraProperties(propertyName, cameraProfile.monotoneColor))
+                properties.add(CameraProperties(propertyName, getMonotoneColorName(cameraProfile.monotoneColor)))
             }
 
             // ----- 諧調
