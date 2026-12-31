@@ -109,7 +109,7 @@ class OpcCameraProfileFormatter
     {
         if (expRev <= -5.0)
         {
-            return "-5"
+            return "-5.0"
         }
         else if (expRev <= -4.7)
         {
@@ -121,7 +121,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -4.0)
         {
-            return "-4"
+            return "-4.0"
         }
         else if (expRev <= -3.7)
         {
@@ -133,7 +133,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -3.0)
         {
-            return "-3"
+            return "-3.0"
         }
         else if (expRev <= -2.7)
         {
@@ -145,7 +145,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -2.0)
         {
-            return "-2"
+            return "-2.0"
         }
         else if (expRev <= -1.7)
         {
@@ -157,7 +157,7 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -1.0)
         {
-            return "-1"
+            return "-1.0"
         }
         else if (expRev <= -0.7)
         {
@@ -169,65 +169,65 @@ class OpcCameraProfileFormatter
         }
         else if (expRev <= -0.0)
         {
-            return "0"
+            return "0.0"
         }
         else if (expRev <= 0.3)
         {
-            return "0.3"
+            return "+0.3"
         }
         else if (expRev <= 0.7)
         {
-            return "0.7"
+            return "+0.7"
         }
         else if (expRev <= 1.0)
         {
-            return "1"
+            return "+1.0"
         }
         else if (expRev <= 1.3)
         {
-            return "1.3"
+            return "+1.3"
         }
         else if (expRev <= 1.7)
         {
-            return "1.7"
+            return "+1.7"
         }
         else if (expRev <= 2.0)
         {
-            return "2"
+            return "+2.0"
         }
         else if (expRev <= 2.3)
         {
-            return "2.3"
+            return "+2.3"
         }
         else if (expRev <= 2.7)
         {
-            return "2.7"
+            return "+2.7"
         }
         else if (expRev <= 3.0)
         {
-            return "3"
+            return "+3.0"
         }
         else if (expRev <= 3.3)
         {
-            return "3.3"
+            return "+3.3"
         }
         else if (expRev <= 3.7)
         {
-            return "3.7"
+            return "+3.7"
         }
         else if (expRev <= 4.0)
         {
-            return "4"
+            return "+4.0"
         }
         else if (expRev <= 4.3)
         {
-            return "4.3"
+            return "+4.3"
         }
         else if (expRev <= 4.7)
         {
-            return "4.7"
+            return "+4.7"
         }
-        return "5"
+        return "+5.0"
     }
 
     private fun getWhiteBalance(wb: String): String
@@ -241,6 +241,34 @@ class OpcCameraProfileFormatter
             "WATER_1" -> { "MWB_WATER_1" }
             "CUSTOM1" -> { "WB_CUSTOM1" }
             else -> { "WB_AUTO" }
+        }
+    }
+
+    private fun getWBRevA(wb: String): String
+    {
+        return when (wb) {
+            "FINE" -> { "WB_REV_5300K" }
+            "SHADE" -> { "WB_REV_7500K" }
+            "CLOUD" -> { "WB_REV_6000K" }
+            "LAMP" -> { "WB_REV_3000K" }
+            "FLUORESCENCE1" -> { "WB_REV_4000K" }
+            "WATER_1" -> { "WB_REV_AUTO_UNDER_WATER" }
+            "CUSTOM1" -> { "WB_REV_AUTO" } // CUSTOM時は仮に AUTOにする
+            else -> { "WB_REV_AUTO" }
+        }
+    }
+
+    private fun getWBRevG(wb: String): String
+    {
+        return when (wb) {
+            "FINE" -> { "WB_REV_G_5300K" }
+            "SHADE" -> { "WB_REV_G_7500K" }
+            "CLOUD" -> { "WB_REV_G_6000K" }
+            "LAMP" -> { "WB_REV_G_3000K" }
+            "FLUORESCENCE1" -> { "WB_REV_G_4000K" }
+            "WATER_1" -> { "WB_REV_G_AUTO_UNDER_WATER" }
+            "CUSTOM1" -> { "WB_REV_G_AUTO" } // CUSTOM時は仮に AUTOにする
+            else -> { "WB_REV_G_AUTO" }
         }
     }
 
@@ -340,6 +368,33 @@ class OpcCameraProfileFormatter
         }
     }
 
+    private fun getMonotoneColorName(monotoneColor: String): String
+    {
+        // モノトーンフィルターのプロパティ名を特定する
+        return when (monotoneColor) {
+            "NORMAL" -> { "NORMAL" }
+            "SEPIA" -> { "LIKE_SEPIA" }
+            "BLUE" -> { "LIKE_BLUE" }
+            "PURPLE" -> { "LIKE_PURPLE" }
+            "GREEN" -> { "LIKE_GREEN" }
+            else -> { "" }
+        }
+    }
+
+    private fun convertSignedIntValueToString(value: Int): String
+    {
+        // ----- 一部のデータが 16bitの正の値が応答されているため、負値を得る
+        if (value > 65500)
+        {
+            return "-${(65536 - value)}"
+        }
+        if (value > 0)
+        {
+            return "+$value"
+        }
+        return value.toString()
+    }
+
     fun formatCameraProfile(fileName: String, exifInfo: ExifInterface?, cameraProfile: IStillImageFileInfo.StillFileParameterInfo): List<CameraProperties>
     {
         // カメラの撮影条件を List<CameraProperties> に加工して応答する
@@ -351,9 +406,8 @@ class OpcCameraProfileFormatter
             val fNumber = exifInfo?.getAttribute(ExifInterface.TAG_F_NUMBER)
 
             // GPS情報があるかどうか
-            val latitude = exifInfo?.getAttribute(ExifInterface.TAG_GPS_LATITUDE)
-            val longitude = exifInfo?.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)
-            val hasGpsInfo = !latitude.isNullOrEmpty()
+            val latLong = exifInfo?.getLatLong()
+            val hasGpsInfo = (latLong != null)
 
             // プログラムモード
             val takeMode = getTakeMode(exifInfo?.getAttributeInt(ExifInterface.TAG_EXPOSURE_PROGRAM, 0) ?: 0)
@@ -370,14 +424,23 @@ class OpcCameraProfileFormatter
             {
                 "ART" -> {
                     // ----- アートフィルター種別モード
-                    properties.add(CameraProperties("RECENTLY_ART_FILTER", getRecentlyArtFilter(cameraProfile.colorTone)))
+                    if (cameraProfile.colorTone != "ERROR") {
+                        properties.add(
+                            CameraProperties(
+                                "RECENTLY_ART_FILTER",
+                                getRecentlyArtFilter(cameraProfile.colorTone)
+                            )
+                        )
+                    }
 
                     // ----- 露出補正値
                     properties.add(CameraProperties("EXPREV", getExposureCompensation(expComp)))
                 }
                 "M" -> {
                     // ----- ピクチャーモード
-                    properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    if (cameraProfile.colorTone != "ERROR") {
+                        properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    }
 
                     // ----- シャッター速度
                     if (exposureTimeStr != null)
@@ -393,7 +456,9 @@ class OpcCameraProfileFormatter
                 }
                 "S" -> {
                     // ----- ピクチャーモード
-                    properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    if (cameraProfile.colorTone != "ERROR") {
+                        properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    }
 
                     // ----- シャッター速度
                     if (exposureTimeStr != null)
@@ -406,7 +471,9 @@ class OpcCameraProfileFormatter
                 }
                 "A" -> {
                     // ----- ピクチャーモード
-                    properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    if (cameraProfile.colorTone != "ERROR") {
+                        properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    }
 
                     // ----- 絞り値
                     if (fNumber != null)
@@ -419,31 +486,37 @@ class OpcCameraProfileFormatter
                 }
                 else -> {
                     // ----- ピクチャーモード
-                    properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    if (cameraProfile.colorTone != "ERROR") {
+                        properties.add(CameraProperties("COLORTONE", cameraProfile.colorTone))
+                    }
 
                     // ----- 露出補正値
                     properties.add(CameraProperties("EXPREV", getExposureCompensation(expComp)))
                 }
             }
 
-
             // ----- ホワイトバランス
             properties.add(CameraProperties("WB", getWhiteBalance(cameraProfile.whiteBalance)))
 
             // ----- WBオート電球色残し
-            properties.add(CameraProperties("AUTO_WB_DENKYU_COLORED_LEAVING", getWhiteBalance(cameraProfile.wbAutoLightBulbColorLeaving)))
-
+            properties.add(CameraProperties("AUTO_WB_DENKYU_COLORED_LEAVING", cameraProfile.wbAutoLightBulbColorLeaving))
 
             if (takeMode != "ART")
             {
                 // ----- カラークリエーター用 色相
                 properties.add(CameraProperties("COLOR_CREATOR_COLOR", cameraProfile.colorCreatorColor.toString()))
                 // ----- カラークリエーター用 彩度
-                properties.add(CameraProperties("COLOR_CREATOR_VIVID", cameraProfile.colorCreatorVivid.toString()))
+                properties.add(CameraProperties("COLOR_CREATOR_VIVID", convertSignedIntValueToString(cameraProfile.colorCreatorVivid)))
                 if (cameraProfile.whiteBalance == "CUSTOM1") {
                     // ----- カスタムホワイトバランス色温度
-                    properties.add(CameraProperties("CUSTOM_WB_KELVIN_1", cameraProfile.customWbBias.toString()))
+                    properties.add(CameraProperties("CUSTOM_WB_KELVIN_1", convertSignedIntValueToString(cameraProfile.customWbBias)))
                 }
+
+                // ----- WB補正(A)
+                properties.add(CameraProperties(getWBRevA(cameraProfile.whiteBalance), convertSignedIntValueToString(cameraProfile.wbBiasA)))
+
+                // ----- WB補正(G)
+                properties.add(CameraProperties(getWBRevG(cameraProfile.whiteBalance), convertSignedIntValueToString(cameraProfile.wbBiasG)))
             }
 
             if (cameraProfile.monotoneFilter != "ERROR")
@@ -469,7 +542,7 @@ class OpcCameraProfileFormatter
                     "Monotone" -> { "MONOTONECOLOR_MONOCHROME" }
                     else -> { "MONOTONECOLOR_MONOCHROME" }
                 }
-                properties.add(CameraProperties(propertyName, cameraProfile.monotoneColor))
+                properties.add(CameraProperties(propertyName, getMonotoneColorName(cameraProfile.monotoneColor)))
             }
 
             // ----- 諧調
@@ -483,21 +556,21 @@ class OpcCameraProfileFormatter
             val sharpnessPropertyName = getSharpnessPropertyName(cameraProfile.colorTone)
             if (sharpnessPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(sharpnessPropertyName, cameraProfile.sharpness.toString()))
+                properties.add(CameraProperties(sharpnessPropertyName, convertSignedIntValueToString(cameraProfile.sharpness)))
             }
 
             // ----- コントラスト
             val contrastPropertyName = getContrastPropertyName(cameraProfile.colorTone)
             if (contrastPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(contrastPropertyName, cameraProfile.contrast.toString()))
+                properties.add(CameraProperties(contrastPropertyName, convertSignedIntValueToString(cameraProfile.contrast)))
             }
 
             // ----- 彩度
             val saturationPropertyName = getSaturationPropertyName(cameraProfile.colorTone)
             if (saturationPropertyName.isNotEmpty())
             {
-                properties.add(CameraProperties(saturationPropertyName, cameraProfile.saturation.toString()))
+                properties.add(CameraProperties(saturationPropertyName, convertSignedIntValueToString(cameraProfile.saturation)))
             }
 
             // ----- アートフィルターバリエーション
@@ -511,9 +584,9 @@ class OpcCameraProfileFormatter
             properties.add(CameraProperties("COLOR_PHASE", cameraProfile.colorPhase.toString()))
 
             // ----- トーンコントロール (High/Middle/Shadow)
-            properties.add(CameraProperties("TONE_CONTROL_HIGH", cameraProfile.toneControlHigh.toString()))
-            properties.add(CameraProperties("TONE_CONTROL_MIDDLE", cameraProfile.toneControlMiddle.toString()))
-            properties.add(CameraProperties("TONE_CONTROL_LOW", cameraProfile.toneControlShadow.toString()))
+            properties.add(CameraProperties("TONE_CONTROL_HIGH", convertSignedIntValueToString(cameraProfile.toneControlHigh)))
+            properties.add(CameraProperties("TONE_CONTROL_MIDDLE", convertSignedIntValueToString(cameraProfile.toneControlMiddle)))
+            properties.add(CameraProperties("TONE_CONTROL_LOW", convertSignedIntValueToString(cameraProfile.toneControlShadow)))
 
             // ----- アートエフェクト効果
             val effectHybridPropertyName = getEffectHybridPropertyName(cameraProfile.colorTone)
@@ -570,7 +643,7 @@ class OpcCameraProfileFormatter
             // ----- ログ出力
             Log.v(TAG, "----------------------")
             Log.v(TAG, "[$fileName] ")
-            Log.v(TAG, "   hasGps:$hasGpsInfo lat:$latitude lng:$longitude")
+            Log.v(TAG, "   hasGps:$hasGpsInfo lat:${latLong?.get(0)?:0.0f} lng:${latLong?.get(1)?:0.0f}")
             Log.v(TAG, "   Mode:$takeMode  F:$fNumber Shutter: ${getShutterSpeed(exposureTimeStr ?: "")}($exposureTimeStr)")
             Log.v(TAG, "   $cameraProfile")
             Log.v(TAG, "----------------------")

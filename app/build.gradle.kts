@@ -9,7 +9,7 @@ android {
     namespace = "jp.osdn.gokigen.aira01d"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 0
+            minorApiLevel = 2
         }
     }
 
